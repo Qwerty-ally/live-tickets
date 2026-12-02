@@ -1,0 +1,504 @@
+<title>LIVE Tickets</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Quicksand:wght@500;600&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: the LIVE cover as a website. Red stage curtain behind everything, white-on-red name plate,
+   neon tube type for headings, and the same seat map and ticket flow as the Pretty Killer site. */
+:root{
+  --bg:#0b0708; --surface:rgba(22,12,14,.92); --surface-2:#211416; --line:#3a2226;
+  --fg:#f8f2f3; --muted:#c3abb0; --live:#ff2b4a; --live-ink:#fff; --tube:#ffd6dc; --taken:#2a1d20; --taken-ink:#7d6a6e;
+  --display:"Archivo Black","Arial Black",system-ui,sans-serif;
+  --neon:"Quicksand","Varela Round",system-ui,sans-serif;
+  --body:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --halo:0 0 6px var(--live),0 0 16px var(--live),0 0 34px var(--live);
+  --tube-box:0 0 6px var(--live),0 0 16px var(--live),inset 0 0 8px var(--live);
+  --r:14px;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{color:var(--fg);font:15px/1.5 var(--body);-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(ellipse 60% 40% at 50% 26%, rgba(255,32,56,.28), transparent 72%),
+    linear-gradient(to bottom, rgba(0,0,0,.2), rgba(0,0,0,.72)),
+    repeating-linear-gradient(90deg,#0f0204 0,#3d060d 2.2%,#6a0b16 3.6%,#4a0710 4.6%,#0f0204 7%),
+    var(--bg);
+  background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--tube);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* cover pieces */
+.plate{font-family:var(--display);color:#fff;-webkit-text-stroke:.22em var(--live);paint-order:stroke fill;text-transform:uppercase;letter-spacing:.01em}
+.neon{font-family:var(--neon);font-weight:500;color:var(--tube);text-shadow:var(--halo)}
+.sign{display:inline-flex;align-items:center;gap:.3em;font:500 1em/1 var(--neon);letter-spacing:.05em;color:var(--tube);padding:.2em .45em;border:.05em solid var(--tube);border-radius:.32em;text-shadow:var(--halo);box-shadow:0 0 8px var(--live),0 0 24px var(--live),inset 0 0 14px rgba(255,43,74,.7)}
+.sign i{width:.28em;height:.28em;border:.05em solid var(--tube);border-radius:50%;box-shadow:0 0 8px var(--live)}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 12px/1 var(--neon);letter-spacing:.08em;color:var(--tube);border:2px solid var(--tube);padding:5px 9px;border-radius:8px;text-shadow:var(--halo);box-shadow:var(--tube-box)}
+.pill::before{content:"";width:6px;height:6px;border:2px solid var(--tube);border-radius:50%}
+
+/* bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(11,7,8,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}
+.brand .plate{font-size:18px;white-space:nowrap}
+.brand small{color:var(--muted);font-size:13px;white-space:nowrap}
+@media (max-width:560px){.brand small{display:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--live);color:var(--live-ink);font-weight:700;border-radius:999px;padding:11px 20px;text-decoration:none;white-space:nowrap}
+.btn:disabled,.btn[aria-disabled="true"]{background:var(--surface-2);color:var(--taken-ink);cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--tube);border:2px solid var(--tube);box-shadow:var(--tube-box);text-shadow:var(--halo);padding:9px 16px}
+.bar .btn{margin-left:auto;padding:8px 14px}
+.count{font:700 12px/1 var(--mono);background:rgba(0,0,0,.35);border-radius:999px;padding:4px 7px}
+
+/* hero */
+.hero{text-align:center;padding-block:46px 30px;display:flex;flex-direction:column;align-items:center;gap:22px}
+.hero .plate{font-size:clamp(26px,6vw,44px)}
+.hero .sign{font-size:clamp(64px,17vw,132px);animation:flick 6s infinite}
+@keyframes flick{0%,90%,94%,100%{opacity:1}92%{opacity:.5}}
+.hero p{margin:0;max-width:52ch;color:#ecdfe1;font-size:16px}
+.hero .note{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.cta-row{display:flex;align-items:center;gap:14px}
+.cta-row svg{width:54px;height:54px;flex:none;overflow:visible;filter:drop-shadow(0 0 4px var(--live)) drop-shadow(0 0 10px var(--live))}
+.cta-row svg:last-child{transform:scaleX(-1)}
+.cta-row .btn{font-size:16px;padding:13px 24px}
+
+/* sections */
+h2.sec{margin:40px 0 16px;font:500 34px/1 var(--neon);color:var(--tube);text-shadow:var(--halo)}
+.events{display:flex;flex-direction:column;gap:14px}
+.event{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;background:var(--surface);border:1px solid var(--line);padding:18px;border-radius:var(--r)}
+.event.feature{border:2px solid var(--tube);box-shadow:0 0 10px var(--live),0 0 30px rgba(255,43,74,.45)}
+.date{width:84px;text-align:center;border:2px solid var(--line);border-radius:10px;padding:9px 4px}
+.feature .date{border-color:var(--tube);box-shadow:var(--tube-box)}
+.date span{display:block;font:700 12px/1.2 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted)}
+.date b{display:block;font:400 28px/1.05 var(--display)}
+.event h3{margin:0;font:400 22px/1.15 var(--display);text-transform:uppercase}
+.meta{font-size:14px;color:var(--muted);margin-top:4px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font:600 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;padding:4px 8px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line)}
+.tag.hot{background:var(--live);border-color:var(--live);color:var(--live-ink)}
+.event.ended{opacity:.5;filter:grayscale(.8)}
+@media (max-width:620px){.event{grid-template-columns:auto minmax(0,1fr)}.event .go{grid-column:1/-1}.event .go .btn{width:100%}}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:14px}
+.cta-card{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;text-decoration:none}
+.cta-card:hover{border-color:var(--tube)}
+.cta-card b{font-size:16px}
+.cta-card span{color:var(--muted);font-size:14px}
+
+/* tickets (stubs) */
+.stubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.stub{display:grid;grid-template-columns:minmax(0,1fr) auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.stub .main{padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.stub .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stub .top .label{font:700 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.stub h4{margin:0;font:400 19px/1.15 var(--display);text-transform:uppercase}
+.row{display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px}
+.row b{display:block;font:700 10.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin-bottom:4px}
+.code{font:700 15px/1 var(--mono);letter-spacing:.14em;color:var(--tube);text-shadow:var(--halo)}
+.stub .side{background:var(--live);color:var(--live-ink);display:flex;align-items:center;justify-content:center;padding:12px;border-left:2px dashed var(--bg);writing-mode:vertical-rl;font:700 13px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.linkish{background:none;border:0;padding:0;color:var(--muted);text-decoration:underline;font-size:13px;justify-self:start;align-self:start}
+.giveback{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:13px;border-top:1px dashed var(--line);padding-top:10px}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--r);padding:22px;color:var(--muted)}
+
+/* event view */
+.back{display:inline-block;margin-top:24px;font:13px/1 var(--mono);color:var(--muted)}
+.ev-head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-block:16px 20px}
+.ev-head .label{font:700 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ev-head h1{margin:6px 0 0;font:500 clamp(38px,7vw,64px)/1 var(--neon);color:var(--tube);text-shadow:var(--halo);text-wrap:balance}
+.ev-head p{margin:8px 0 0;color:var(--muted)}
+.ev-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:20px;padding-bottom:56px}
+@media (max-width:860px){.ev-grid{grid-template-columns:minmax(0,1fr)}}
+.map-card,.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.map-card svg{width:100%;height:auto;display:block}
+.seat{cursor:pointer}
+.seat:focus{outline:none}
+.seat:focus-visible .ring{stroke:var(--tube);stroke-width:8}
+.seat:not(.taken):hover .ring{filter:url(#glow)}
+.seat.taken{cursor:not-allowed}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:16px;height:16px;border-radius:50%;display:block;position:relative}
+.l-open{background:var(--live);box-shadow:0 0 6px var(--live)}
+.l-sel{background:var(--tube);box-shadow:0 0 0 3px var(--live)}
+.l-taken{background:var(--taken)}
+.l-taken::after{content:"×";position:absolute;inset:0;display:grid;place-items:center;font-size:14px;line-height:1;color:var(--taken-ink)}
+.panel{display:flex;flex-direction:column;gap:16px;align-self:start;position:sticky;top:calc(env(safe-area-inset-top,0px) + 76px)}
+@media (max-width:860px){.panel{position:static}}
+.pick{border:1.5px dashed var(--line);padding:14px;border-radius:10px}
+.pick .label,.lbl{font:700 11px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.pick h3{margin:6px 0 4px;font:400 21px/1.15 var(--display);text-transform:uppercase}
+.pick p{margin:0;font-size:14px;color:var(--muted)}
+.pick .price{font:700 20px/1 var(--mono);margin-top:10px;color:var(--tube);text-shadow:var(--halo)}
+.secs{display:flex;flex-direction:column;gap:12px}
+.secrow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
+.secrow .n{font-weight:700;font-size:14px}
+.secrow .left{font:12px/1 var(--mono);color:var(--muted)}
+.secrow .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:44px;min-height:40px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--live);background:transparent;font:700 13px/1 var(--mono)}
+.chip[aria-pressed="true"]{background:var(--tube);color:var(--bg);border-color:var(--tube);box-shadow:0 0 0 2px var(--live),0 0 14px var(--live)}
+.chip:disabled{border-color:var(--line);color:var(--taken-ink);text-decoration:line-through;cursor:not-allowed}
+.note-s{font-size:12px;color:var(--muted);margin:0}
+
+/* tracklist */
+.tl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.tl ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}
+.tl li{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:9px 12px;font-size:14px;color:var(--muted)}
+.tl li b{font:700 12px/1 var(--mono);color:var(--live)}
+.tl li.only{color:var(--fg)}
+.tl li em{margin-left:auto;font:700 10px/1 var(--mono);font-style:normal;text-transform:uppercase;letter-spacing:.06em;background:var(--live);color:var(--live-ink);padding:3px 5px;border-radius:4px}
+
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:40}
+.modal{position:fixed;z-index:41;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;background:#160e10;border:2px solid var(--tube);box-shadow:0 0 12px var(--live),0 0 40px rgba(255,43,74,.5);border-radius:18px;padding:20px}
+.modal header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.modal h2{margin:0;font:500 28px/1.05 var(--neon);color:var(--tube);text-shadow:var(--halo)}
+.x{width:34px;height:34px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font-size:18px;line-height:1;flex:none}
+form.claim{display:flex;flex-direction:column;gap:16px}
+.summary{background:var(--surface-2);border-radius:10px;padding:12px 14px;font-size:14px}
+.summary b{display:block;font:400 17px/1.2 var(--display);text-transform:uppercase}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input{background:var(--surface-2);border:1.5px solid var(--line);border-radius:10px;color:var(--fg);font:inherit;padding:11px 12px}
+.field input:focus{border-color:var(--tube);outline:none;box-shadow:0 0 0 3px rgba(255,43,74,.35)}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+legend{padding:0;margin-bottom:8px}
+.choices{display:flex;gap:8px}
+.choice input,.check input{position:absolute;opacity:0;pointer-events:none}
+.choice span{display:block;padding:10px 18px;border:1.5px solid var(--line);border-radius:999px;cursor:pointer;font-weight:500}
+.choice input:checked + span{border-color:var(--tube);color:var(--tube);box-shadow:var(--tube-box);text-shadow:var(--halo)}
+.choice input:focus-visible + span,.check input:focus-visible + span{outline:2px solid var(--tube);outline-offset:2px}
+.check{position:relative}
+.check span{display:block;padding:10px 12px 10px 40px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;position:relative;font-size:14px}
+.check span::before{content:"";position:absolute;left:12px;top:12px;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:5px}
+.check input:checked + span{border-color:var(--live)}
+.check input:checked + span::before{background:var(--live);border-color:var(--live);box-shadow:0 0 8px var(--live)}
+.check small{display:block;color:var(--muted)}
+.err{margin:0;color:#ff9aa9;font-size:14px}
+.concept{font-size:12.5px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:8px 10px;margin:0}
+.toast{pointer-events:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;z-index:60}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;padding-block:30px;border-top:1px solid var(--line);margin-top:30px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<header class="bar"><div class="wrap">
+  <a class="brand" href="#"><span class="plate">Finn Shapiro</span><span class="pill">LIVE</span><small>Tickets · every ticket is free</small></a>
+  <a class="btn" href="#mine">My tickets <span class="count" id="myCount">0</span></a>
+</div></header>
+
+<main class="wrap">
+  <!-- HOME -->
+  <section id="view-home">
+    <div class="hero">
+      <span class="plate">Finn Shapiro</span>
+      <span class="sign" aria-label="LIVE"><i></i>LIVE</span>
+      <p>The LIVE tour comes to 15 Freeman Parkway on Saturday, September 18, 2027. Every ticket is free. Pick your seat on the map, tell us your name and whether you're Finn's friend or family, and you're in.</p>
+      <div class="cta-row">
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 50 34 22l-8-8h30v30l-8-8-28 28Z" fill="none" stroke="#ffd6dc" stroke-width="3" stroke-linejoin="round"/></svg>
+        <a class="btn" href="#show-live">Find LIVE tickets</a>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 50 34 22l-8-8h30v30l-8-8-28 28Z" fill="none" stroke="#ffd6dc" stroke-width="3" stroke-linejoin="round"/></svg>
+      </div>
+      <span class="note">First come, first served: once a seat is claimed, it's gone.</span>
+    </div>
+
+    <h2 class="sec">Shows</h2>
+    <div class="events" id="events"></div>
+    <div class="cards">
+      <a class="cta-card" href="#tracklist"><div><b>LIVE tracklist</b><br><span>12 songs, plus the LIVE Interlude</span></div><span class="btn ghost">See it</span></a>
+      <a class="cta-card" href="#mine"><div><b>My tickets</b><br><span id="mineCardText">You haven't claimed a seat yet.</span></div><span class="btn ghost">Open</span></a>
+    </div>
+  </section>
+
+  <!-- EVENT -->
+  <section id="view-event" hidden>
+    <a class="back" href="#">← All shows</a>
+    <div class="ev-head">
+      <div>
+        <div class="label" id="evWhen"></div>
+        <h1 id="evName"></h1>
+        <p id="evWhere"></p>
+      </div>
+      <div class="tags" id="evTags"></div>
+    </div>
+    <div class="ev-grid">
+      <div class="map-card">
+        <div id="map"></div>
+        <div class="legend"><span><i class="l-open"></i>Available</span><span><i class="l-sel"></i>Your pick</span><span><i class="l-taken"></i>Taken</span></div>
+      </div>
+      <aside class="panel" aria-label="Your seat">
+        <div class="pick" id="pick"></div>
+        <button class="btn" type="button" id="getTicket" disabled>Get free ticket</button>
+        <div>
+          <div class="lbl" style="margin-bottom:10px">Seats by area</div>
+          <div class="secs" id="secs"></div>
+        </div>
+        <p class="note-s">Concept preview: some seats are shown as taken to show how it looks.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MY TICKETS -->
+  <section id="view-mine" hidden>
+    <a class="back" href="#">← All shows</a>
+    <div class="ev-head"><div><div class="label">Saved on this device</div><h1>My tickets</h1><p>Show the ticket code at the door.</p></div></div>
+    <div id="stubs"></div>
+  </section>
+
+  <!-- TRACKLIST -->
+  <section id="view-tracks" hidden>
+    <a class="back" href="#">← All shows</a>
+    <div class="ev-head"><div><div class="label">LIVE · Saturday, September 18, 2027</div><h1>Tracklist</h1><p>The song titles get revealed soon. The LIVE Interlude is only on the K-pop CD.</p></div></div>
+    <div class="tl"><ol id="tracks"></ol></div>
+  </section>
+
+  <footer><span>© 2026 Finn Shapiro · 15 Freeman Parkway</span><span>LIVE tickets · concept preview</span></footer>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<section class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-label="Get your ticket">
+  <div id="claimStep">
+    <header><h2>Get your free ticket</h2><button class="x" type="button" data-close aria-label="Close">×</button></header>
+    <form class="claim" id="claimForm" novalidate>
+      <div class="summary" id="claimSummary"></div>
+      <div class="field"><label class="lbl" for="tName">Your name</label><input id="tName" type="text" autocomplete="name" maxlength="60"></div>
+      <fieldset>
+        <legend class="lbl">Are you Finn's friend or family?</legend>
+        <div class="choices">
+          <label class="choice"><input type="radio" name="rel" id="relFriend" value="friend"><span>Friend</span></label>
+          <label class="choice"><input type="radio" name="rel" id="relFamily" value="family"><span>Family</span></label>
+        </div>
+      </fieldset>
+      <fieldset id="pkMiss" hidden>
+        <legend class="lbl">Can't make one of the shows? Check any you'll miss (or leave both empty).</legend>
+        <label class="check"><input type="checkbox" id="missMorning"><span>I can't go to the <b>morning show</b><small>The Pretty side (AM)</small></span></label>
+        <label class="check"><input type="checkbox" id="missNight"><span>I can't go to the <b>night show</b><small>The Killer side (PM)</small></span></label>
+      </fieldset>
+      <p class="err" id="claimErr" hidden></p>
+      <p class="concept">Concept preview: nothing gets sent anywhere. The ticket only saves on this device so you can see how My tickets looks.</p>
+      <button class="btn" type="submit">Claim free ticket</button>
+    </form>
+  </div>
+  <div id="doneStep" hidden>
+    <header><h2>You're in</h2><button class="x" type="button" data-close aria-label="Close">×</button></header>
+    <div id="doneTicket"></div>
+    <p class="note-s" style="margin-top:12px">Your ticket is saved under My tickets on this device. Show the ticket code at the door.</p>
+    <button class="btn" type="button" data-close style="margin-top:14px;width:100%">Done</button>
+  </div>
+</section>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- shows + seating (same seats as the Pretty Killer site) ---------- */
+const VENUE_ADDRESS = "15 Freeman Parkway";
+const SHOWS = [
+  { id:"vintage", name:"The Vintage Tour", month:"Sep", day:"19", year:"2026", when:"Saturday, September 19, 2026", ended:true },
+  { id:"prettykiller", name:"Pretty Killer Tour", month:"Feb", day:"27–28", year:"2027", when:"Killer: Saturday, February 27, 2027 · Pretty: Sunday, February 28, 2027", twoShows:true,
+    note:"Same ticket for Pretty + Killer" },
+  { id:"live", name:"LIVE", month:"Sep", day:"18", year:"2027", when:"Saturday, September 18, 2027 · 7:00 PM", feature:true, note:"New tour · 12 new songs" }
+];
+const LAYOUT = {
+  view:"0 0 1456 834",
+  stage:{ x:422, y:250, w:612, h:568 },
+  areas:[
+    { id:"C",  name:"Center",     x:422,  y:15,  w:612, h:195, seats:[[575,98],[728,98],[881,98]] },
+    { id:"LB", name:"Left Box",   x:221,  y:39,  w:137, h:145, seats:[[289,98]] },
+    { id:"LB2", name:"Left Box 2", x:64,  y:39,  w:137, h:145, seats:[[132,98]] },
+    { id:"RB", name:"Right Box",  x:1054, y:39,  w:137, h:145, seats:[[1122,98]] },
+    { id:"RB2", name:"Right Box 2", x:1211, y:39, w:137, h:145, seats:[[1279,98]] },
+    { id:"L",  name:"Left Side",  x:50,   y:249, w:290, h:511, seats:[[195,318],[195,428],[195,538],[195,648]] },
+    { id:"R",  name:"Right Side", x:1116, y:249, w:290, h:511, seats:[[1261,318],[1261,428],[1261,538],[1261,648]] }
+  ]
+};
+const SEATS = LAYOUT.areas.flatMap(a => a.seats.map((xy, i) => ({ id:`${a.id}${i+1}`, area:a, n:i+1, x:xy[0], y:xy[1] })));
+const seatById = id => SEATS.find(s => s.id === id);
+const seatLabel = s => `${s.area.name} · Seat ${s.n}`;
+const showById = id => SHOWS.find(s => s.id === id);
+// example seats shown as taken, so the concept shows what a filling show looks like
+const EXAMPLE_TAKEN = { live:["C2","LB1","RB21","L1","R3"], prettykiller:["C1","C3","L2","R1","R2","LB21"] };
+
+/* ---------- my tickets (this device only) ---------- */
+let mine = [];
+try { mine = JSON.parse(localStorage.getItem("live-tix") || "[]").filter(t => seatById(t.seat) && showById(t.show)); } catch(e){}
+const saveMine = () => { try { localStorage.setItem("live-tix", JSON.stringify(mine)); } catch(e){} };
+const takenFor = show => new Set([...(EXAMPLE_TAKEN[show] || []), ...mine.filter(t => t.show === show).map(t => t.seat)]);
+const makeCode = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "LIVE-"; for (let i = 0; i < 6; i++) s += A[Math.random()*A.length|0]; return s; };
+
+/* ---------- home ---------- */
+function renderEvents(){
+  $("#events").innerHTML = [...SHOWS].sort((a,b) => (b.feature?1:0) - (a.feature?1:0)).map(s => {
+    const left = SEATS.length - takenFor(s.id).size;
+    return `<article class="event ${s.ended ? "ended" : ""} ${s.feature ? "feature" : ""}">
+      <div class="date"><span>${s.month}</span><b>${s.day}</b><span>${s.year}</span></div>
+      <div>
+        <h3>${s.feature ? `<span class="pill" style="margin-right:8px;vertical-align:3px">LIVE</span>` : ""}${esc(s.feature ? "Tour" : s.name)}</h3>
+        <div class="meta">${esc(s.when)} · ${VENUE_ADDRESS}</div>
+        <div class="tags">${s.ended ? `<span class="tag">This show has ended</span>` : `<span class="tag hot">Free</span>${s.note ? `<span class="tag">${esc(s.note)}</span>` : ""}<span class="tag">${left} of ${SEATS.length} seats left</span>`}</div>
+      </div>
+      <div class="go">${s.ended ? `<span class="btn" aria-disabled="true">Ended</span>` : `<a class="btn${s.feature ? "" : " ghost"}" href="#show-${s.id}">Find tickets</a>`}</div>
+    </article>`;
+  }).join("");
+}
+function renderMineCount(){
+  $("#myCount").textContent = mine.length;
+  $("#mineCardText").textContent = mine.length ? `${mine.length} ticket${mine.length > 1 ? "s" : ""} saved on this device` : "You haven't claimed a seat yet.";
+}
+
+/* ---------- tickets ---------- */
+const comingTo = t => !t.missMorning && !t.missNight ? "Morning + night show" : !t.missMorning ? "Morning show only" : !t.missNight ? "Night show only" : "Can't make either show";
+let giveBackAsk = null;
+function stubHTML(t, withActions){
+  const s = seatById(t.seat), show = showById(t.show);
+  return `<div class="stub">
+    <div class="main">
+      <div class="top">${show.id === "live" ? `<span class="pill">LIVE</span>` : ""}<span class="label">${esc(show.id === "live" ? "Tour" : show.name)} · Free</span></div>
+      <h4>${esc(seatLabel(s))}</h4>
+      <div class="row"><div><b>Name</b>${esc(t.name)}</div><div><b>Guest of Finn</b>${t.relation === "family" ? "Family" : "Friend"}</div></div>
+      <div class="row"><div><b>When</b>${esc(show.twoShows ? comingTo(t) : show.when)}</div></div>
+      <div class="row"><div><b>Ticket code</b><span class="code">${esc(t.code)}</span></div></div>
+      ${!withActions ? "" : giveBackAsk === t.id
+        ? `<div class="giveback">Give your seat back so someone else can come? <button class="btn" type="button" data-giveback-yes="${esc(t.id)}" style="padding:6px 12px">Yes, give it back</button><button class="linkish" type="button" data-giveback-no>Keep my ticket</button></div>`
+        : `<div class="giveback"><button class="linkish" type="button" data-giveback="${esc(t.id)}">Can't make it?</button></div>`}
+    </div>
+    <div class="side">Admit one</div>
+  </div>`;
+}
+function renderStubs(){
+  $("#stubs").innerHTML = mine.length
+    ? `<div class="stubs">${mine.map(t => stubHTML(t, true)).join("")}</div>`
+    : `<div class="empty">No tickets yet. <a href="#show-live">Pick a seat for LIVE</a> and your ticket will show up here.</div>`;
+}
+$("#stubs").addEventListener("click", e => {
+  const g = e.target.closest("[data-giveback]"), y = e.target.closest("[data-giveback-yes]"), n = e.target.closest("[data-giveback-no]");
+  if (g){ giveBackAsk = g.dataset.giveback; renderStubs(); }
+  if (n){ giveBackAsk = null; renderStubs(); }
+  if (y){ mine = mine.filter(t => t.id !== y.dataset.givebackYes); giveBackAsk = null; saveMine(); renderStubs(); renderMineCount(); renderEvents(); toast("Seat given back"); }
+});
+
+/* ---------- event + seat map ---------- */
+const current = { show:null, picked:null };
+function openEvent(id){
+  const show = showById(id);
+  if (!show || show.ended){ location.hash = ""; return; }
+  current.show = show; current.picked = null;
+  $("#evWhen").textContent = show.when;
+  $("#evName").textContent = show.id === "live" ? "LIVE Tour" : show.name;
+  $("#evWhere").textContent = `${VENUE_ADDRESS} · ${SEATS.length} seats${show.twoShows ? " · one ticket works for the Pretty and the Killer side" : ""}`;
+  $("#evTags").innerHTML = `<span class="tag hot">Free</span>${show.note ? `<span class="tag">${esc(show.note)}</span>` : ""}`;
+  renderMap();
+}
+function renderMap(){
+  const L = LAYOUT, show = current.show, taken = takenFor(show.id), mineHere = new Set(mine.filter(t => t.show === show.id).map(t => t.seat));
+  const areaLeft = a => a.seats.filter((_, i) => !taken.has(`${a.id}${i+1}`)).length;
+  const areas = L.areas.map(a => {
+    const left = areaLeft(a), small = a.w < 200, ly = a.y + a.h - (small ? 18 : 26);
+    return `<rect x="${a.x}" y="${a.y}" width="${a.w}" height="${a.h}" rx="14" fill="rgba(255,43,74,.06)" stroke="#5a2a32" stroke-width="3"/>
+      <text x="${a.x + a.w/2}" y="${ly}" text-anchor="middle" style="font:600 ${small ? 17 : 22}px var(--mono);letter-spacing:.08em;text-transform:uppercase" fill="#c3abb0">${small ? `${left}/${a.seats.length}` : `${a.name} · ${left} of ${a.seats.length} left`}</text>`;
+  }).join("");
+  const seats = SEATS.map(s => {
+    const isTaken = taken.has(s.id), isPick = current.picked === s.id, isMine = mineHere.has(s.id), r = s.area.w < 200 ? 30 : 36;
+    const fill = isTaken ? "#2a1d20" : isPick ? "#ffd6dc" : "#ff2b4a";
+    const ink = isPick ? "#0b0708" : "#fff";
+    const label = `${seatLabel(s)}, ${isTaken ? (isMine ? "your ticket" : "taken") : isPick ? "selected" : "available"}`;
+    return `<g class="seat ${isTaken ? "taken" : ""}" data-seat="${s.id}" role="button" tabindex="${isTaken ? -1 : 0}" aria-label="${label}" aria-pressed="${isPick}" aria-disabled="${isTaken}">
+      <circle class="ring" cx="${s.x}" cy="${s.y}" r="${r}" fill="${fill}" stroke="${isPick ? "#ff2b4a" : isMine ? "#ffd6dc" : "none"}" stroke-width="${isPick || isMine ? 8 : 0}" ${!isTaken ? `filter="url(#glow)"` : ""}/>
+      ${isTaken
+        ? `<g stroke="#7d6a6e" stroke-width="7" stroke-linecap="round"><line x1="${s.x-r*.5}" y1="${s.y-r*.5}" x2="${s.x+r*.5}" y2="${s.y+r*.5}"/><line x1="${s.x+r*.5}" y1="${s.y-r*.5}" x2="${s.x-r*.5}" y2="${s.y+r*.5}"/></g>${isMine ? `<text x="${s.x}" y="${s.y + r + 28}" text-anchor="middle" style="font:700 18px var(--mono);letter-spacing:.1em" fill="#ffd6dc">YOURS</text>` : ""}`
+        : `<text x="${s.x}" y="${s.y + 9}" text-anchor="middle" style="font:700 26px var(--body)" fill="${ink}">${s.n}</text>`}
+    </g>`;
+  }).join("");
+  const st = L.stage, cx = st.x + st.w/2, cy = st.y + st.h/2;
+  $("#map").innerHTML = `<svg viewBox="${L.view}" role="group" aria-label="Seating map. The stage is at the bottom center.">
+    <defs>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <linearGradient id="curtain" x1="0" x2="1">${Array.from({length:9},(_,i)=>`<stop offset="${i/8}" stop-color="${i%2 ? "#7a0c1c" : "#2a0409"}"/>`).join("")}</linearGradient>
+      <radialGradient id="spot" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#ff2b4a" stop-opacity=".45"/><stop offset="1" stop-color="#ff2b4a" stop-opacity="0"/></radialGradient>
+    </defs>
+    ${areas}
+    <rect x="${st.x}" y="${st.y}" width="${st.w}" height="${st.h}" rx="16" fill="url(#curtain)"/>
+    <rect x="${st.x}" y="${st.y}" width="${st.w}" height="${st.h}" rx="16" fill="url(#spot)"/>
+    <g filter="url(#glow)">
+      <rect x="${cx-190}" y="${cy-70}" width="380" height="140" rx="40" fill="none" stroke="#ffd6dc" stroke-width="7"/>
+      <circle cx="${cx-118}" cy="${cy}" r="18" fill="none" stroke="#ffd6dc" stroke-width="7"/>
+      <text x="${cx+30}" y="${cy+30}" text-anchor="middle" style="font:500 86px var(--neon);letter-spacing:.06em" fill="#ffd6dc">LIVE</text>
+      <text x="${cx}" y="${st.y + st.h - 40}" text-anchor="middle" style="font:600 30px var(--mono);letter-spacing:.4em" fill="#ffd6dc">STAGE</text>
+    </g>
+    ${seats}
+  </svg>`;
+
+  $("#secs").innerHTML = L.areas.map(a => {
+    const left = areaLeft(a);
+    return `<div class="secrow"><span class="n">${a.name}</span><span class="left">${left ? `${left} of ${a.seats.length} left` : "Full"}</span>
+      <div class="chips">${a.seats.map((_, i) => { const id = `${a.id}${i+1}`, t = taken.has(id);
+        return `<button type="button" class="chip" data-seat="${id}" aria-pressed="${current.picked === id}" ${t ? "disabled" : ""} aria-label="${a.name} seat ${i+1}${t ? ", taken" : ""}">${t ? "✕" : i+1}</button>`; }).join("")}</div></div>`;
+  }).join("");
+
+  const totalLeft = SEATS.filter(s => !taken.has(s.id)).length, p = current.picked && seatById(current.picked);
+  $("#pick").innerHTML = p
+    ? `<div class="label">Your pick</div><h3>${seatLabel(p)}</h3><p>${esc($("#evName").textContent)} · ${VENUE_ADDRESS}</p><div class="price">Free</div>`
+    : totalLeft ? `<div class="label">Your pick</div><h3>Pick a seat</h3><p>Tap any red seat on the map. ${totalLeft} of ${SEATS.length} seats are still open.</p>`
+                : `<div class="label">Sold out</div><h3>Every seat is taken</h3><p>All ${SEATS.length} seats have been claimed.</p>`;
+  $("#getTicket").disabled = !p;
+}
+function pickSeat(id){
+  if (takenFor(current.show.id).has(id)) return;
+  current.picked = current.picked === id ? null : id; renderMap();
+  const el = document.querySelector(`.seat[data-seat="${id}"]`); if (el && document.activeElement && document.activeElement.closest && document.activeElement.closest(".seat")) el.focus();
+}
+$("#map").addEventListener("click", e => { const s = e.target.closest("[data-seat]"); if (s) pickSeat(s.dataset.seat); });
+$("#map").addEventListener("keydown", e => { const s = e.target.closest("[data-seat]"); if (s && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); pickSeat(s.dataset.seat); } });
+$("#secs").addEventListener("click", e => { const s = e.target.closest("[data-seat]"); if (s && !s.disabled) pickSeat(s.dataset.seat); });
+
+/* ---------- claim (concept: saves on this device only) ---------- */
+let lastFocus = null;
+function openModal(){
+  const p = seatById(current.picked); if (!p) return;
+  lastFocus = document.activeElement;
+  $("#claimSummary").innerHTML = `<b>${seatLabel(p)}</b>${esc($("#evName").textContent)} · ${esc(current.show.when)}`;
+  $("#pkMiss").hidden = !current.show.twoShows;
+  $("#claimErr").hidden = true; $("#claimStep").hidden = false; $("#doneStep").hidden = true;
+  $("#scrim").hidden = false; $("#modal").hidden = false; $("#tName").focus();
+}
+function closeModal(){ $("#scrim").hidden = true; $("#modal").hidden = true; if (lastFocus) lastFocus.focus(); }
+$("#getTicket").addEventListener("click", openModal);
+$("#scrim").addEventListener("click", closeModal);
+$("#modal").addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) closeModal(); });
+try { $("#tName").value = localStorage.getItem("live-name") || ""; } catch(e){}
+$("#claimForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const name = $("#tName").value.replace(/\s+/g, " ").trim(), rel = document.querySelector('input[name="rel"]:checked');
+  const err = msg => { $("#claimErr").textContent = msg; $("#claimErr").hidden = false; };
+  if (!name) return err("Type your name so we know who's coming.");
+  if (!rel) return err("Pick Friend or Family.");
+  try { localStorage.setItem("live-name", name); } catch(er){}
+  const t = { id: current.show.id + "__" + current.picked, show: current.show.id, seat: current.picked, name, relation: rel.value,
+    missMorning: current.show.twoShows && $("#missMorning").checked, missNight: current.show.twoShows && $("#missNight").checked, code: makeCode() };
+  mine.push(t); saveMine();
+  $("#doneTicket").innerHTML = stubHTML(t, false);
+  $("#claimStep").hidden = true; $("#doneStep").hidden = false;
+  current.picked = null; renderMap(); renderEvents(); renderMineCount(); renderStubs();
+});
+
+/* ---------- tracklist ---------- */
+$("#tracks").innerHTML = Array.from({length:12}, (_,i) => `<li><b>${String(i+1).padStart(2,"0")}</b>To be announced</li>`).join("")
+  + `<li class="only"><b>+</b>LIVE Interlude<em>K-pop CD</em></li>`;
+
+/* ---------- routing ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  const view = h.startsWith("show-") ? "event" : h === "mine" ? "mine" : h === "tracklist" ? "tracks" : "home";
+  ["home","event","mine","tracks"].forEach(v => $("#view-" + v).hidden = v !== view);
+  if (view === "event") openEvent(h.slice(5));
+  if (view === "mine") renderStubs();
+  if (view !== "home" || h === "") scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
+let tt; function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 1800); }
+
+renderEvents(); renderMineCount(); route();
+</script>
