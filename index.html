@@ -87,6 +87,14 @@ h2.sec{margin:40px 0 16px;font:500 34px/1 var(--neon);color:var(--tube);text-sha
 .cta-card:hover{border-color:var(--tube)}
 .cta-card b{font-size:16px}
 .cta-card span{color:var(--muted);font-size:14px}
+.opener{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:18px;align-items:center}
+.opener .who .lbl{font:700 12px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.opener .who h3{margin:6px 0 4px;font:400 26px/1.1 var(--display);text-transform:uppercase}
+.opener .who p{margin:0;color:var(--muted);font-size:14px}
+.opener ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.opener li{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:8px;padding:9px 12px;font-size:14px}
+.opener li b{font:700 12px/1 var(--mono);color:var(--live)}
+@media (max-width:620px){.opener{grid-template-columns:minmax(0,1fr)}}
 
 /* tickets (stubs) */
 .stubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
@@ -204,6 +212,15 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:v
 
     <h2 class="sec">Shows</h2>
     <div class="events" id="events"></div>
+    <h2 class="sec">Opening act</h2>
+    <div class="opener">
+      <div class="who"><div class="lbl">Opening for Finn</div><h3>Story Thomas</h3><p>Story Thomas opens LIVE with 3 songs before Finn takes the stage.</p></div>
+      <ol aria-label="Story Thomas's songs">
+        <li><b>01</b>Cloud</li>
+        <li><b>02</b>Snack (W) Rap</li>
+        <li><b>03</b>Sweet &amp; Sour</li>
+      </ol>
+    </div>
     <div class="cards">
       <a class="cta-card" href="#tracklist"><div><b>LIVE tracklist</b><br><span>12 songs, plus the LIVE Interlude</span></div><span class="btn ghost">See it</span></a>
       <a class="cta-card" href="#mine"><div><b>My tickets</b><br><span id="mineCardText">You haven't claimed a seat yet.</span></div><span class="btn ghost">Open</span></a>
@@ -298,7 +315,7 @@ const SHOWS = [
   { id:"vintage", name:"The Vintage Tour", month:"Sep", day:"19", year:"2026", when:"Saturday, September 19, 2026", ended:true },
   { id:"prettykiller", name:"Pretty Killer Tour", month:"Feb", day:"27–28", year:"2027", when:"Killer: Saturday, February 27, 2027 · Pretty: Sunday, February 28, 2027", twoShows:true,
     note:"Same ticket for Pretty + Killer" },
-  { id:"live", name:"LIVE", month:"Sep", day:"18", year:"2027", when:"Saturday, September 18, 2027 · 7:00 PM", feature:true, note:"New tour · 12 new songs" }
+  { id:"live", name:"LIVE", month:"Sep", day:"18", year:"2027", when:"Saturday, September 18, 2027 · 7:00 PM", feature:true, note:"New tour · 12 new songs · opener: Story Thomas" }
 ];
 const LAYOUT = {
   view:"0 0 1456 834",
