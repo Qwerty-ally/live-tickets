@@ -281,7 +281,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:v
     <div class="tl"><ol id="tracks"></ol></div>
   </section>
 
-  <footer><span>© 2026 Finn Shapiro · 15 Freeman Parkway</span><span>LIVE tickets · concept preview</span></footer>
+  <footer><span>© 2026 Finn Shapiro · 15 Freeman Parkway</span><span>LIVE tickets</span></footer>
 </main>
 
 <div class="scrim" id="scrim" hidden></div>
@@ -304,7 +304,6 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:v
         <label class="check"><input type="checkbox" id="missNight"><span>I can't go to the <b>night show</b><small>The Killer side (PM)</small></span></label>
       </fieldset>
       <p class="err" id="claimErr" hidden></p>
-      <p class="concept">Concept preview: nothing gets sent anywhere. The ticket only saves on this device so you can see how My tickets looks.</p>
       <button class="btn" type="submit">Claim free ticket</button>
     </form>
   </div>
@@ -362,26 +361,50 @@ const SEATS = LAYOUT.areas.flatMap(a => a.seats.map((xy, i) => ({ id:`${a.id}${i
 const seatById = id => SEATS.find(s => s.id === id);
 const seatLabel = s => `${s.area.name} · Seat ${s.n}`;
 const showById = id => SHOWS.find(s => s.id === id);
-// example seats shown as taken, so the concept shows what a filling show looks like
-const EXAMPLE_TAKEN = { live:["C2","LB1","RB21","L1","R3"], prettykiller:["C1","C3","L2","R1","R2","LB21"] };
 
-/* ---------- my tickets (this device only) ---------- */
+/* ---------- the tickets database (same one as the Pretty Killer site) ----------
+   seats/{show}__{seat} is the public list of taken seats; tickets/{show}__{seat} has the name.
+   LIVE's seats are saved under the show id "mystery" (what the Pretty Killer admin page and
+   the Recap CD sale look for). The rules stop a seat from being taken twice. */
+const FIREBASE = {
+  apiKey: "AIzaSyDwUNNHtLV-SBcfA00O5lSNW9QlBHR8RKI",
+  authDomain: "finn-pretty-killer-tix.firebaseapp.com",
+  projectId: "finn-pretty-killer-tix",
+  storageBucket: "finn-pretty-killer-tix.firebasestorage.app",
+  messagingSenderId: "766285108634",
+  appId: "1:766285108634:web:319555acceba99326b5623"
+};
+const DB_SHOW = { live:"mystery", prettykiller:"prettykiller" };
+const TICKETS_OPEN = { live: new Date(2027, 4, 30, 12, 0).getTime() };   // LIVE tickets: noon, Sunday, May 30, 2027
+const PK_OVER = Date.parse("2027-02-28T12:00:00-05:00");                 // Pretty Killer is over from then on
+if (Date.now() >= PK_OVER) showById("prettykiller").ended = true;
+const isOpen = show => !TICKETS_OPEN[show.id] || Date.now() >= TICKETS_OPEN[show.id];
+let db = null, dbReady = false;
+const taken = {};                                    // show id -> Set of taken seat ids
+const loaded = {};                                   // show id -> true once its seats have loaded
+
+/* ---------- my tickets (saved on this device, with the key that lets you give the seat back) ---------- */
 let mine = [];
-try { mine = JSON.parse(localStorage.getItem("live-tix") || "[]").filter(t => seatById(t.seat) && showById(t.show)); } catch(e){}
+try { mine = JSON.parse(localStorage.getItem("live-tix") || "[]").filter(t => t.key && seatById(t.seat) && showById(t.show)); } catch(e){}
 const saveMine = () => { try { localStorage.setItem("live-tix", JSON.stringify(mine)); } catch(e){} };
-const takenFor = show => new Set([...(EXAMPLE_TAKEN[show] || []), ...mine.filter(t => t.show === show).map(t => t.seat)]);
+const takenFor = show => taken[show] || new Set();
+const makeKey = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
+async function sha256(text){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+}
 const makeCode = () => { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = "LIVE-"; for (let i = 0; i < 6; i++) s += A[Math.random()*A.length|0]; return s; };
 
 /* ---------- home ---------- */
 function renderEvents(){
   $("#events").innerHTML = [...SHOWS].sort((a,b) => (b.feature?1:0) - (a.feature?1:0)).map(s => {
-    const left = SEATS.length - takenFor(s.id).size;
+    const left = SEATS.length - takenFor(s.id).size, seatsTag = !loaded[s.id] ? "Loading seats…" : left ? `${left} of ${SEATS.length} seats left` : "Sold out";
     return `<article class="event ${s.ended ? "ended" : ""} ${s.feature ? "feature" : ""}">
       <div class="date"><span>${s.month}</span><b>${s.day}</b><span>${s.year}</span></div>
       <div>
         <h3>${s.feature ? `<span class="pill" style="margin-right:8px;vertical-align:3px">LIVE</span>` : ""}${esc(s.feature ? "Tour" : s.name)}</h3>
         <div class="meta">${esc(s.when)} · ${VENUE_ADDRESS}</div>
-        <div class="tags">${s.ended ? `<span class="tag">This show has ended</span>` : `<span class="tag hot">Free</span>${s.note ? `<span class="tag">${esc(s.note)}</span>` : ""}<span class="tag">${left} of ${SEATS.length} seats left</span>`}</div>
+        <div class="tags">${s.ended ? `<span class="tag">This show has ended</span>` : `<span class="tag hot">Free</span>${s.note ? `<span class="tag">${esc(s.note)}</span>` : ""}<span class="tag">${seatsTag}</span>`}</div>
       </div>
       <div class="go">${s.ended ? `<span class="btn" aria-disabled="true">Ended</span>` : `<a class="btn${s.feature ? "" : " ghost"}" href="#show-${s.id}">Find tickets</a>`}</div>
     </article>`;
@@ -416,11 +439,21 @@ function renderStubs(){
     ? `<div class="stubs">${mine.map(t => stubHTML(t, true)).join("")}</div>`
     : `<div class="empty">No tickets yet. <a href="#show-live">Pick a seat for LIVE</a> and your ticket will show up here.</div>`;
 }
-$("#stubs").addEventListener("click", e => {
+$("#stubs").addEventListener("click", async e => {
   const g = e.target.closest("[data-giveback]"), y = e.target.closest("[data-giveback-yes]"), n = e.target.closest("[data-giveback-no]");
   if (g){ giveBackAsk = g.dataset.giveback; renderStubs(); }
   if (n){ giveBackAsk = null; renderStubs(); }
-  if (y){ mine = mine.filter(t => t.id !== y.dataset.givebackYes); giveBackAsk = null; saveMine(); renderStubs(); renderMineCount(); renderEvents(); toast("Seat given back"); }
+  if (y){
+    const t = mine.find(x => x.id === y.dataset.givebackYes); if (!t) return;
+    y.disabled = true; y.textContent = "Giving it back…";
+    try {
+      // prove it's yours with the key saved on this device, then delete the seat and the ticket
+      const seatRef = db.collection("seats").doc(t.dbId), ticketRef = db.collection("tickets").doc(t.dbId);
+      const mark = db.batch(); mark.update(seatRef, { cancelKey: t.key }); mark.update(ticketRef, { cancelKey: t.key }); await mark.commit();
+      const del = db.batch(); del.delete(seatRef); del.delete(ticketRef); await del.commit();
+      mine = mine.filter(x => x.id !== t.id); giveBackAsk = null; saveMine(); renderStubs(); renderMineCount(); renderEvents(); toast("Seat given back");
+    } catch(err){ y.disabled = false; y.textContent = "Yes, give it back"; toast("That didn't work. Check your connection and try again."); }
+  }
 });
 
 /* ---------- event + seat map ---------- */
@@ -482,14 +515,17 @@ function renderMap(){
   }).join("");
 
   const totalLeft = SEATS.filter(s => !taken.has(s.id)).length, p = current.picked && seatById(current.picked);
-  $("#pick").innerHTML = p
+  $("#pick").innerHTML = !isOpen(show)
+    ? `<div class="label">Coming soon</div><h3>Tickets come out May 30</h3><p>LIVE tickets open at noon on Sunday, May 30, 2027. Come back then to pick a seat.</p>`
+    : !loaded[show.id] ? `<div class="label">Your pick</div><h3>Loading seats…</h3><p>${dbReady ? "Getting the seat map ready." : "The seats didn't load. Check your connection and reload."}</p>`
+    : p
     ? `<div class="label">Your pick</div><h3>${seatLabel(p)}</h3><p>${esc($("#evName").textContent)} · ${VENUE_ADDRESS}</p><div class="price">Free</div>`
     : totalLeft ? `<div class="label">Your pick</div><h3>Pick a seat</h3><p>Tap any red seat on the map. ${totalLeft} of ${SEATS.length} seats are still open.</p>`
                 : `<div class="label">Sold out</div><h3>Every seat is taken</h3><p>All ${SEATS.length} seats have been claimed.</p>`;
-  $("#getTicket").disabled = !p;
+  $("#getTicket").disabled = !p || !isOpen(show) || !loaded[show.id];
 }
 function pickSeat(id){
-  if (takenFor(current.show.id).has(id)) return;
+  if (!isOpen(current.show) || !loaded[current.show.id] || takenFor(current.show.id).has(id)) return;
   current.picked = current.picked === id ? null : id; renderMap();
   const el = document.querySelector(`.seat[data-seat="${id}"]`); if (el && document.activeElement && document.activeElement.closest && document.activeElement.closest(".seat")) el.focus();
 }
@@ -497,7 +533,7 @@ $("#map").addEventListener("click", e => { const s = e.target.closest("[data-sea
 $("#map").addEventListener("keydown", e => { const s = e.target.closest("[data-seat]"); if (s && (e.key === "Enter" || e.key === " ")){ e.preventDefault(); pickSeat(s.dataset.seat); } });
 $("#secs").addEventListener("click", e => { const s = e.target.closest("[data-seat]"); if (s && !s.disabled) pickSeat(s.dataset.seat); });
 
-/* ---------- claim (concept: saves on this device only) ---------- */
+/* ---------- claim: saved in the tickets database (and on this device) ---------- */
 let lastFocus = null;
 function openModal(){
   const p = seatById(current.picked); if (!p) return;
@@ -513,15 +549,31 @@ $("#scrim").addEventListener("click", closeModal);
 $("#modal").addEventListener("click", e => { if (e.target.closest("[data-close]")) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#modal").hidden) closeModal(); });
 try { $("#tName").value = localStorage.getItem("live-name") || ""; } catch(e){}
-$("#claimForm").addEventListener("submit", e => {
+$("#claimForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("#tName").value.replace(/\s+/g, " ").trim(), rel = document.querySelector('input[name="rel"]:checked');
   const err = msg => { $("#claimErr").textContent = msg; $("#claimErr").hidden = false; };
   if (!name) return err("Type your name so we know who's coming.");
   if (!rel) return err("Pick Friend or Family.");
+  if (!db || !isOpen(current.show)) return err("Tickets aren't open yet.");
   try { localStorage.setItem("live-name", name); } catch(er){}
-  const t = { id: current.show.id + "__" + current.picked, show: current.show.id, seat: current.picked, name, relation: rel.value,
-    missMorning: current.show.twoShows && $("#missMorning").checked, missNight: current.show.twoShows && $("#missNight").checked, code: makeCode() };
+  const show = current.show, seat = current.picked, dbShow = DB_SHOW[show.id], dbId = dbShow + "__" + seat;
+  const key = makeKey(), keyHash = await sha256(key), code = makeCode();
+  const t = { id: show.id + "__" + seat, dbId, show: show.id, seat, name, relation: rel.value,
+    missMorning: show.twoShows && $("#missMorning").checked, missNight: show.twoShows && $("#missNight").checked, code, key };
+  const btn = $("#claimForm button[type=submit]"); btn.disabled = true; btn.textContent = "Saving your ticket…";
+  try {
+    // If the seat is already taken this write is an update, which the rules refuse, so nobody gets a seat twice.
+    const now = firebase.firestore.FieldValue.serverTimestamp(), batch = db.batch();
+    batch.set(db.collection("seats").doc(dbId), { show: dbShow, seat, keyHash, takenAt: now });
+    batch.set(db.collection("tickets").doc(dbId), { show: dbShow, seat, area: seatById(seat).area.name, name, relation: rel.value, code, keyHash, createdAt: now,
+      ...(show.twoShows ? { missMorning: t.missMorning, missNight: t.missNight } : {}) });
+    await batch.commit();
+  } catch(er){
+    btn.disabled = false; btn.textContent = "Claim free ticket";
+    return err(er && er.code === "permission-denied" ? "Someone just took that seat. Close this and pick another one." : "Your ticket didn't save. Check your connection and try again.");
+  }
+  btn.disabled = false; btn.textContent = "Claim free ticket";
   mine.push(t); saveMine();
   $("#doneTicket").innerHTML = stubHTML(t, false);
   $("#claimStep").hidden = true; $("#doneStep").hidden = false;
@@ -546,6 +598,37 @@ addEventListener("hashchange", route);
 let tt; function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 1800); }
 
 renderEvents(); renderMineCount(); route();
+
+/* ---------- live seats from the database ---------- */
+function loadScript(src){
+  return new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+}
+(async function connect(){
+  try {
+    const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    await loadScript(base + "firebase-app-compat.js");
+    await loadScript(base + "firebase-firestore-compat.js");
+    firebase.initializeApp(FIREBASE);
+    db = firebase.firestore(); dbReady = true;
+    SHOWS.filter(s => !s.ended).forEach(show => {
+      db.collection("seats").where("show", "==", DB_SHOW[show.id]).onSnapshot(snap => {
+        taken[show.id] = new Set(snap.docs.map(d => d.data().seat)); loaded[show.id] = true;
+        // a ticket on this device whose seat isn't taken anymore was given back or moved by Finn
+        const before = mine.length;
+        mine = mine.filter(t => t.show !== show.id || taken[show.id].has(t.seat));
+        if (mine.length !== before){ saveMine(); renderMineCount(); renderStubs(); }
+        renderEvents();
+        if (current.show && current.show.id === show.id && !$("#view-event").hidden){
+          if (current.picked && taken[show.id].has(current.picked) && $("#modal").hidden) current.picked = null;
+          renderMap();
+        }
+      }, () => { toast("The seats didn't load. Reload to try again."); });
+    });
+  } catch(e){
+    dbReady = false; toast("The seats didn't load. Check your connection and reload.");
+    if (current.show && !$("#view-event").hidden) renderMap();
+  }
+})();
 
 /* ---------- Recap CD pop-up ----------
    For 2 weeks after all 15 LIVE seats are taken (the seats list in the tickets database), every visit
