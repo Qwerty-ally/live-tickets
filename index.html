@@ -188,6 +188,18 @@ legend{padding:0;margin-bottom:8px}
 .toast{pointer-events:none;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--fg);color:var(--bg);font-weight:700;font-size:14px;padding:10px 16px;border-radius:999px;z-index:60}
 footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;padding-block:30px;border-top:1px solid var(--line);margin-top:30px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Recap CD pop-up: for 2 weeks after LIVE sells out. Closing it opens the tracklist. */
+.recap-scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:60}
+.recap{position:fixed;z-index:61;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;background:#0b0a0c;color:#f2ecf0;border:2px solid #ff3fae;box-shadow:8px 8px 0 #ff3fae;padding:26px 24px 22px;text-align:center;font-family:"DM Sans",system-ui,sans-serif}
+.recap .rx{position:absolute;top:8px;right:10px;width:40px;height:40px;border:0;background:none;color:#f2ecf0;font-size:28px;line-height:1;cursor:pointer}
+.recap .rtag{display:inline-block;font:700 12px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;background:#ff3fae;color:#0a0a0a;padding:5px 9px}
+.recap h2{margin:12px 0 4px;font:400 34px/1 "Archivo Black",system-ui,sans-serif;text-transform:uppercase;color:#f2ecf0;text-shadow:none}
+.recap .rprice{font:400 46px/1 "Archivo Black",system-ui,sans-serif;color:#ff3fae;margin:6px 0 12px}
+.recap ul{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:6px;text-align:left}
+.recap li{background:#161318;border:1px solid #2c272f;padding:9px 12px;font-size:15px}
+.recap li b{color:#ff3fae;margin-right:8px}
+.recap .rbuy{display:block;font:400 20px/1 "Archivo Black",system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;background:#ff3fae;color:#0a0a0a;text-decoration:none;padding:16px;box-shadow:5px 5px 0 #f8d2e1}
+.recap .runtil{margin:12px 0 0;font:700 12px "JetBrains Mono",monospace;color:#a89dab}
 </style>
 
 <header class="bar"><div class="wrap">
@@ -304,6 +316,22 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:v
   </div>
 </section>
 <div class="toast" id="toast" hidden></div>
+
+<!-- Recap CD pop-up (2 weeks after LIVE sells out); closing it opens the tracklist -->
+<div class="recap-scrim" id="recapScrim" hidden></div>
+<section class="recap" id="recap" hidden role="dialog" aria-modal="true" aria-labelledby="recapTitle">
+  <button class="rx" type="button" id="recapX" aria-label="Close">&times;</button>
+  <span class="rtag">LIVE is sold out &middot; 2 weeks only</span>
+  <h2 id="recapTitle">Buy the Pretty Killer Recap CD</h2>
+  <div class="rprice">$20</div>
+  <ul>
+    <li><b>10</b>Pretty Killer songs</li>
+    <li><b>+</b>PK (dance break remix)</li>
+    <li><b>+</b>Lucky (tour version)</li>
+  </ul>
+  <a class="rbuy" href="https://qwerty-ally.github.io/pretty-killer-shop/recap-cd.html">Buy the Recap CD</a>
+  <p class="runtil" id="recapUntil"></p>
+</section>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -518,4 +546,32 @@ addEventListener("hashchange", route);
 let tt; function toast(t){ const el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 1800); }
 
 renderEvents(); renderMineCount(); route();
+
+/* ---------- Recap CD pop-up ----------
+   For 2 weeks after all 15 LIVE seats are taken (the seats list in the tickets database), every visit
+   opens with a pop-up for the $20 Pretty Killer Recap CD. Closing it (×) shows the tracklist. */
+const RECAP_DAYS = 14, RECAP_SHOWS = ["mystery", "live"];   // LIVE's seats are saved under "mystery"
+async function recapWindow(){
+  const r = await fetch("https://firestore.googleapis.com/v1/projects/finn-pretty-killer-tix/databases/(default)/documents:runQuery?key=AIzaSyDwUNNHtLV-SBcfA00O5lSNW9QlBHR8RKI", {
+    method:"POST", headers:{ "Content-Type":"application/json" },
+    body: JSON.stringify({ structuredQuery:{ from:[{ collectionId:"seats" }], where:{ fieldFilter:{ field:{ fieldPath:"show" }, op:"IN",
+      value:{ arrayValue:{ values: RECAP_SHOWS.map(v => ({ stringValue:v })) } } } } } }) });
+  if (!r.ok) return null;
+  const by = {};
+  (await r.json()).filter(x => x.document).forEach(x => { const f = x.document.fields || {}, sh = (f.show || {}).stringValue;
+    (by[sh] ||= []).push(Date.parse((f.takenAt || {}).timestampValue || x.document.createTime) || 0); });
+  const full = Object.values(by).find(t => t.length >= SEATS.length);
+  if (!full) return null;
+  const start = Math.max(...full);
+  return { start, end: start + RECAP_DAYS * 864e5 };
+}
+recapWindow().then(w => {
+  const now = Date.now();
+  if (!w || now < w.start || now >= w.end) return;
+  $("#recapUntil").textContent = "On sale until " + new Date(w.end - 1).toLocaleDateString([], { weekday:"long", month:"long", day:"numeric" }) + ".";
+  $("#recap").hidden = false; $("#recapScrim").hidden = false; $("#recapX").focus();
+}).catch(() => {});
+function closeRecap(){ $("#recap").hidden = true; $("#recapScrim").hidden = true; location.hash = "#tracklist"; }
+document.addEventListener("click", e => { if (e.target.closest("#recapX") || e.target.id === "recapScrim") closeRecap(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#recap").hidden) closeRecap(); });
 </script>
