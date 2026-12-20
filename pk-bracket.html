@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" data-side="pretty">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pretty vs Killer: the results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:wght@700;900&family=Special+Elite&family=IBM+Plex+Mono:wght@400;600&family=Karla:wght@400;600;800&display=swap">
+<style>
+/* same Pretty (AM) / Killer (PM) look as the Pretty vs Killer battle page */
+:root{
+  --ground:#f8d2e1; --surface:#fffafc; --ink:#161015; --muted:#8e5a73;
+  --accent:#f25fc4; --accent-ink:#161015; --line:#e9b1c9;
+  --display:"Bodoni Moda","Didot",Georgia,serif;
+  --body:"Karla",system-ui,sans-serif;
+  --mono:"Special Elite","Courier New",monospace;
+  --radius:3px; --shadow:0 18px 28px -14px rgba(120,30,75,.45);
+  --label-case:none; --label-track:.04em;
+  color-scheme:light;
+}
+:root[data-side="killer"]{
+  --ground:#09080a; --surface:#141216; --ink:#f2ecf0; --muted:#8c8390;
+  --accent:#ff3fae; --accent-ink:#0a0a0a; --line:#2c272f;
+  --display:"Anton","Impact",sans-serif;
+  --body:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --radius:0px; --shadow:6px 6px 0 0 #ff3fae;
+  --label-case:uppercase; --label-track:.14em;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--ground);color:var(--ink);font:16px/1.5 var(--body);min-height:100vh}
+a{color:var(--accent)}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 56px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0}
+.brand b{font:900 22px/1 var(--display)}
+[data-side="killer"] .brand b{font-weight:400;text-transform:uppercase;letter-spacing:.04em}
+.label{font:600 12px/1.2 var(--mono);text-transform:var(--label-case);letter-spacing:var(--label-track);color:var(--muted)}
+.bar a.label{text-decoration:none}
+
+.title{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:20px 0 6px}
+.title .p{font:900 clamp(44px,10vw,96px)/1 "Bodoni Moda",Georgia,serif;color:#161015;background:#fffafc;padding:4px 14px;transform:rotate(-2deg)}
+.title .vs{font:600 clamp(16px,3vw,22px) "IBM Plex Mono",monospace;color:var(--muted)}
+.title .k{font:400 clamp(44px,10vw,96px)/1 "Anton",Impact,sans-serif;color:#ff3fae;background:#0b0a0c;padding:4px 14px;text-transform:uppercase;text-shadow:0 0 18px rgba(255,63,174,.6)}
+.sub{max-width:56ch;margin:14px 0 24px;font-size:17px}
+
+.notice{padding:16px 18px;margin-bottom:24px;background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius)}
+.notice b{display:block;font:900 22px/1.15 var(--display);margin-bottom:4px}
+[data-side="killer"] .notice b{font-weight:400;text-transform:uppercase;color:var(--accent)}
+
+/* the champion */
+.crown{text-align:center;padding:30px 16px;margin-bottom:24px;border-radius:var(--radius);box-shadow:var(--shadow)}
+.crown.pretty{background:#fffafc;color:#161015}
+.crown.killer{background:#0b0a0c;color:#ff3fae}
+.crown .cup{font-size:44px;line-height:1}
+.crown b{display:block;font:900 clamp(36px,8vw,64px)/1.05 "Bodoni Moda",serif;margin:6px 0}
+.crown.killer b{font-family:"Anton",Impact,sans-serif;font-weight:400;text-transform:uppercase}
+.crown .road{display:block;margin-top:8px;font:600 13px "IBM Plex Mono",monospace;opacity:.75}
+
+/* Pretty vs Killer score + numbers */
+.score{display:grid;grid-template-columns:1fr 1fr;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);margin-bottom:18px}
+.score div{padding:18px 20px}
+.score .p{background:#fffafc;color:#161015}
+.score .k{background:#0b0a0c;color:#f2ecf0;text-align:right}
+.score b{display:block;font:900 clamp(40px,9vw,72px)/1 "Bodoni Moda",serif}
+.score .k b{font-family:"Anton",Impact,sans-serif;font-weight:400;color:#ff3fae}
+.score span{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em;opacity:.75}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:8px}
+.fact{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.fact b{display:block;font:900 20px/1.2 var(--display);margin:4px 0 2px}
+[data-side="killer"] .fact b{font-weight:400;text-transform:uppercase}
+.fact small{color:var(--muted)}
+
+h2{margin:40px 0 12px;font:900 28px/1.1 var(--display)}
+[data-side="killer"] h2{font-weight:400;text-transform:uppercase}
+
+/* the bracket */
+.bracket-scroll{overflow-x:auto;padding:4px 2px 14px;margin:0 -2px}
+.bracket{display:grid;grid-template-columns:repeat(5,minmax(180px,1fr));gap:0 22px;min-width:1020px}
+.col{display:flex;flex-direction:column}
+.col h4{margin:0 0 10px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.slots{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:10px}
+.m{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);font-size:14px}
+.m.final{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent)}
+.m.bye{border-style:dashed}
+.m .tag{display:block;font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);padding:5px 9px 0}
+.e{display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 9px}
+.e + .e{border-top:1px solid var(--line)}
+.e .dot{width:8px;height:8px;border-radius:50%;background:#f25fc4}
+.e.k .dot{background:#0b0a0c;box-shadow:0 0 0 1.5px #ff3fae}
+.e .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e .pc{font:600 12px var(--mono);color:var(--muted)}
+.e.tbd .nm{color:var(--muted);font-style:italic}
+.e.win .nm{font-weight:800;color:var(--accent)}
+.e.out .nm{text-decoration:line-through;opacity:.55}
+.col:not(:last-child) .m::after{content:"";position:absolute;right:-24px;top:50%;width:22px;border-top:1.5px solid var(--line)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 0;font:600 12px var(--mono);color:var(--muted)}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#f25fc4}
+.legend .k i{background:#0b0a0c;box-shadow:0 0 0 1.5px #ff3fae}
+
+/* every match, round by round */
+.round{margin-bottom:22px}
+.round h3{margin:0 0 8px;font:600 13px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:10px 12px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);margin-bottom:6px}
+.row .n{font:600 12px var(--mono);color:var(--muted)}
+.row .w{font-weight:800}
+.row .l{color:var(--muted)}
+.row .t{font:600 12px var(--mono);color:var(--muted);text-align:right}
+.row .bar2{grid-column:2 / 4;display:flex;height:8px;border-radius:4px;overflow:hidden;background:rgba(127,127,127,.25)}
+.row .bar2 i{display:block;height:100%;background:#f25fc4}
+.row .bar2 i.k{background:#ff3fae}
+.empty{text-align:center;padding:40px 16px;background:var(--surface);border:1.5px dashed var(--line);border-radius:var(--radius)}
+.empty b{display:block;font:900 30px/1.1 var(--display);margin-bottom:6px}
+[data-side="killer"] .empty b{font-weight:400;text-transform:uppercase;color:var(--accent)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--muted);font-size:12.5px;padding-top:30px;margin-top:40px;border-top:1px solid var(--line)}
+@media (max-width:600px){ .row{grid-template-columns:56px minmax(0,1fr)} .row .t{grid-column:2;text-align:left} .row .bar2{grid-column:2} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar"><div class="brand"><b>Finn Shapiro</b></div><a class="label" href="./">LIVE tickets &rarr;</a></header>
+
+  <div class="title" aria-label="Pretty versus Killer"><span class="p">Pretty</span><span class="vs">vs</span><span class="k">Killer</span></div>
+  <p class="sub">The results. All 30 Pretty Killer songs went head to head in a bracket, and fans picked a winner every day from Feb 12 to Feb 26, 2027.</p>
+
+  <div id="main"><div class="empty"><b>Loading the results&hellip;</b></div></div>
+</div>
+
+<script>
+/* =====================================================================
+   RESULTS for the Pretty vs Killer bracket (battle.html on the Pretty Killer tickets site).
+   Uses the same tracklist (tracklist/prettykiller) and votes (battleVotes) and the same rules:
+   29 matches, Sincerely Carrie and PK get a bye, a tie (or no votes) sends the top song through.
+   This page lives on the LIVE site so it stays up after the Pretty Killer site switches to LIVE.
+   ===================================================================== */
+const START = "2027-02-12T00:00:00-05:00";
+const MATCHES = 29;
+const DAY = 24 * 60 * 60 * 1000;
+const STAGES = [
+  { name:"Round of 32", from:1, to:14 }, { name:"Round of 16", from:15, to:22 },
+  { name:"Quarterfinals", from:23, to:26 }, { name:"Semifinals", from:27, to:28 }, { name:"Final", from:29, to:29 }
+];
+const dayOf = m => m <= 14 ? Math.ceil(m / 2) : m <= 22 ? 7 + Math.ceil((m - 14) / 2) : m <= 26 ? 11 + Math.ceil((m - 22) / 2) : m <= 28 ? 14 : 15;
+const R16 = [{ bye:"pretty" }, 1, 2, 3, 4, 5, 6, 7, { bye:"killer" }, 8, 9, 10, 11, 12, 13, 14];
+const BATTLE_URL = "https://qwerty-ally.github.io/pretty-killer-tickets/battle.html";
+const FIREBASE = {
+  apiKey: "AIzaSyDwUNNHtLV-SBcfA00O5lSNW9QlBHR8RKI",
+  authDomain: "finn-pretty-killer-tix.firebaseapp.com",
+  projectId: "finn-pretty-killer-tix",
+  storageBucket: "finn-pretty-killer-tix.firebasestorage.app",
+  messagingSenderId: "766285108634",
+  appId: "1:766285108634:web:319555acceba99326b5623"
+};
+
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" })[c]);
+const startAt = new Date(START).getTime();
+const stageOf = m => STAGES.find(s => m >= s.from && m <= s.to);
+let tracks = { pretty:[], killer:[] }, votes = {};
+
+const song = (side, i) => { const n = (tracks[side][i] || "").trim(); return n ? { name:n, side } : null; };
+function sources(m){
+  if (m <= 14) return null;
+  if (m <= 22){ const j = (m - 15) * 2; return [R16[j], R16[j + 1]]; }
+  if (m <= 26){ const j = (m - 23) * 2; return [15 + j, 16 + j]; }
+  if (m <= 28){ const j = (m - 27) * 2; return [23 + j, 24 + j]; }
+  return [27, 28];
+}
+let M = {};
+function build(now){
+  M = {};
+  for (let m = 1; m <= MATCHES; m++){
+    const opens = startAt + (dayOf(m) - 1) * DAY, closes = opens + DAY;
+    const state = now < opens ? "next" : now < closes ? "now" : "done";
+    let top, bot;
+    if (m <= 14){ top = song("pretty", m); bot = song("killer", m); }
+    else {
+      const pick = src => typeof src === "number" ? M[src].winner : song(src.bye, 0);
+      const [a, b] = sources(m); top = pick(a); bot = pick(b);
+    }
+    const v = votes[m] || { pretty:0, killer:0 }, total = v.pretty + v.killer;
+    const ready = !!(top && bot);
+    const topWon = !(v.killer > v.pretty);
+    const winner = state === "done" && ready ? (topWon ? top : bot) : null;
+    const loser = winner ? (topWon ? bot : top) : null;
+    M[m] = { m, top, bot, opens, state, v, total, ready, winner, loser, topWon, stage: stageOf(m) };
+  }
+}
+
+const pct = (n, t) => t ? Math.round(n / t * 100) : 0;
+const day = t => new Date(t).toLocaleDateString([], { month:"short", day:"numeric" });
+const sideName = s => s === "pretty" ? "Pretty" : "Killer";
+const votesWord = n => n === 1 ? "1 vote" : `${n} votes`;
+// win share of match x for its winner (50 when nobody voted)
+const winPct = x => x.total ? pct(x.topWon ? x.v.pretty : x.v.killer, x.total) : 50;
+
+function entry(x, slot){
+  const s = slot === "pretty" ? x.top : x.bot;
+  if (!s){
+    const f = sources(x.m), from = f && f[slot === "pretty" ? 0 : 1];
+    return `<div class="e tbd"><span></span><span class="nm">${typeof from === "number" ? `Winner of match ${from}` : "To be announced"}</span><span></span></div>`;
+  }
+  const res = !!x.winner, won = res && x.winner === s;
+  return `<div class="e ${s.side === "killer" ? "k" : ""} ${res ? (won ? "win" : "out") : ""}"><span class="dot"></span><span class="nm">${esc(s.name)}</span><span class="pc">${res && x.total ? pct(x.v[slot], x.total) + "%" : ""}</span></div>`;
+}
+function bracketHTML(){
+  const all = Object.values(M);
+  const card = x => `<div class="m ${x.m === MATCHES ? "final" : ""}"><span class="tag">Match ${x.m} &middot; ${day(x.opens)}</span>${entry(x, "pretty")}${entry(x, "killer")}</div>`;
+  const bye = side => { const t = song(side, 0); return `<div class="m bye"><span class="tag">Bye &middot; skips this round</span>${t
+    ? `<div class="e ${side === "killer" ? "k" : ""}"><span class="dot"></span><span class="nm">${esc(t.name)}</span><span class="pc"></span></div>`
+    : `<div class="e tbd"><span></span><span class="nm">To be announced</span><span></span></div>`}</div>`; };
+  return STAGES.map((s, i) => `<div class="col"><h4>${s.name}</h4><div class="slots">${
+    i === 0 ? R16.map(r => typeof r === "number" ? card(M[r]) : bye(r.bye)).join("")
+            : all.filter(x => x.m >= s.from && x.m <= s.to).map(card).join("")
+  }</div></div>`).join("");
+}
+function rowHTML(x){
+  const wSide = x.winner.side, lSide = x.loser.side;
+  const wv = x.topWon ? x.v.pretty : x.v.killer, lv = x.total - wv, wp = winPct(x);
+  return `<div class="row"><span class="n">Match ${x.m}</span>
+    <span><span class="w">${esc(x.winner.name)}</span> <span class="l">beat ${esc(x.loser.name)}</span></span>
+    <span class="t">${x.total ? `${wp}% &middot; ${votesWord(x.total)}` : "No votes"}</span>
+    <span class="bar2" aria-hidden="true"><i class="${wSide === "killer" ? "k" : ""}" style="width:${x.total ? pct(wv, x.total) : 50}%"></i><i class="${lSide === "killer" ? "k" : ""}" style="width:${x.total ? pct(lv, x.total) : 50}%;opacity:.35"></i></span>
+  </div>`;
+}
+
+function render(){
+  const now = Date.now();
+  build(now);
+  const all = Object.values(M), done = all.filter(x => x.winner);
+  const champ = M[MATCHES].winner;
+  let h = "";
+
+  if (now < startAt){
+    $("#main").innerHTML = `<div class="empty"><b>The bracket hasn&rsquo;t started yet</b><span>Voting starts Feb 12, 2027 on the <a href="${BATTLE_URL}">Pretty vs Killer page</a>. The results show up here once matchups finish.</span></div>`;
+    return;
+  }
+  if (!champ){
+    h += `<div class="notice"><b>The bracket is still going</b>Finished matchups are below. The final is on Feb 26, and the champion shows up here the next day. <a href="${BATTLE_URL}">Go vote &rarr;</a></div>`;
+  }
+
+  if (champ){
+    // the champion's road: every match it won
+    const road = done.filter(x => x.winner === champ).map(x => x.loser.name);
+    h += `<div class="crown ${champ.side}"><div class="cup" aria-hidden="true">&#127942;</div><span class="label" style="color:inherit;opacity:.75">The champion is</span><b>${esc(champ.name)}</b>
+      <span>A ${sideName(champ.side)} song won Pretty vs Killer</span>
+      ${road.length ? `<span class="road">Beat ${road.map(esc).join(" &rarr; ")}</span>` : ""}</div>`;
+  }
+
+  if (done.length){
+    // Pretty vs Killer score: matches won by each side, and every vote each side got
+    const wins = { pretty:0, killer:0 }, got = { pretty:0, killer:0 };
+    done.forEach(x => { wins[x.winner.side]++; got[x.top.side] += x.v.pretty; got[x.bot.side] += x.v.killer; });
+    const total = done.reduce((n, x) => n + x.total, 0);
+    h += `<h2>Pretty vs Killer</h2>
+      <div class="score"><div class="p"><span>Pretty wins</span><b>${wins.pretty}</b><span>${votesWord(got.pretty)}</span></div>
+      <div class="k"><span>Killer wins</span><b>${wins.killer}</b><span>${votesWord(got.killer)}</span></div></div>`;
+
+    const voted = done.filter(x => x.total);
+    const facts = [`<div class="fact"><span class="label">Votes</span><b>${total}</b><small>across ${done.length} matchup${done.length === 1 ? "" : "s"}</small></div>`];
+    if (voted.length){
+      const closest = voted.slice().sort((a, b) => Math.abs(a.v.pretty - a.v.killer) - Math.abs(b.v.pretty - b.v.killer) || b.total - a.total)[0];
+      const biggest = voted.slice().sort((a, b) => winPct(b) - winPct(a) || b.total - a.total)[0];
+      const most = voted.slice().sort((a, b) => b.total - a.total)[0];
+      facts.push(`<div class="fact"><span class="label">Closest matchup</span><b>${esc(closest.winner.name)} vs ${esc(closest.loser.name)}</b><small>${closest.v.pretty === closest.v.killer ? `A tie, so ${esc(closest.top.name)} went through` : `Won by ${votesWord(Math.abs(closest.v.pretty - closest.v.killer))}`} &middot; match ${closest.m}</small></div>`);
+      facts.push(`<div class="fact"><span class="label">Biggest win</span><b>${esc(biggest.winner.name)}</b><small>${winPct(biggest)}% against ${esc(biggest.loser.name)} &middot; match ${biggest.m}</small></div>`);
+      facts.push(`<div class="fact"><span class="label">Most votes</span><b>${esc(most.winner.name)} vs ${esc(most.loser.name)}</b><small>${votesWord(most.total)} &middot; ${most.stage.name}</small></div>`);
+    }
+    h += `<div class="facts">${facts.join("")}</div>`;
+  }
+
+  h += `<h2>The bracket</h2><div class="bracket-scroll"><div class="bracket">${bracketHTML()}</div></div>
+    <p class="legend"><span><i></i>Pretty song</span><span class="k"><i></i>Killer song</span><span>Sincerely Carrie and PK skipped the first round. A tie went to the top song.</span></p>`;
+
+  if (done.length){
+    h += `<h2>Every matchup</h2>` + STAGES.slice().reverse().map(s => {
+      const rows = done.filter(x => x.stage === s);
+      return rows.length ? `<div class="round"><h3>${s.name}</h3>${rows.map(rowHTML).join("")}</div>` : "";
+    }).join("");
+  }
+  h += `<footer><span>&copy; 2027 Finn Shapiro &middot; 15 Freeman Parkway</span><a href="./">Get LIVE tickets &rarr;</a></footer>`;
+  $("#main").innerHTML = h;
+}
+
+function loadScript(src){
+  return new Promise((res, rej) => { const el = document.createElement("script"); el.src = src; el.onload = res; el.onerror = rej; document.head.appendChild(el); });
+}
+(async function boot(){
+  document.documentElement.dataset.side = new Date().getHours() < 12 ? "pretty" : "killer";
+  try {
+    const base = "https://www.gstatic.com/firebasejs/10.12.2/";
+    await loadScript(base + "firebase-app-compat.js");
+    await loadScript(base + "firebase-firestore-compat.js");
+    firebase.initializeApp(FIREBASE);
+    const db = firebase.firestore();
+    let gotTracks = false, gotVotes = false;
+    db.collection("tracklist").doc("prettykiller").onSnapshot(d => {
+      const t = d.exists ? d.data() : {};
+      tracks = { pretty: t.pretty || [], killer: t.killer || [] };
+      gotTracks = true; if (gotVotes) render();
+    });
+    db.collection("battleVotes").onSnapshot(snap => {
+      votes = {};
+      snap.docs.forEach(d => { const x = d.data(); if (x.round && (x.pick === "pretty" || x.pick === "killer")) (votes[x.round] ||= { pretty:0, killer:0 })[x.pick]++; });
+      gotVotes = true; if (gotTracks) render();
+    });
+  } catch(e){
+    $("#main").innerHTML = `<div class="empty"><b>The results didn&rsquo;t load</b><span>Check your connection and reload the page.</span></div>`;
+  }
+  // a matchup finishes at midnight: update without a reload
+  setInterval(() => { if (Object.keys(M).length) render(); }, 60000);
+})();
+</script>
+</body>
+</html>
