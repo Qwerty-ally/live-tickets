@@ -332,6 +332,23 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:v
   <p class="runtil" id="recapUntil"></p>
 </section>
 
+<!-- Holiday Shop 2027 pop-up: every visit from Saturday, Dec 18, 2027 until 2028 starts -->
+<div class="recap-scrim" id="hs27Scrim" hidden></div>
+<section class="recap" id="hs27" hidden role="dialog" aria-modal="true" aria-labelledby="hs27Title">
+  <button class="rx" type="button" id="hs27X" aria-label="Close">&times;</button>
+  <span class="rtag">&#10052; Only until Dec 31</span>
+  <h2 id="hs27Title">The Holiday Shop 2027 is open</h2>
+  <ul>
+    <li>Pretty &amp; Killer Standard CDs</li>
+    <li>Pretty &amp; Killer Bonus Track CDs</li>
+    <li>Pretty Killer Recap CD</li>
+    <li>LIVE CD &amp; Deluxe Edition</li>
+    <li>MONSTER Standard CD</li>
+  </ul>
+  <a class="rbuy" href="https://qwerty-ally.github.io/pretty-killer-shop/holiday-2027.html">Go to the Holiday Shop</a>
+  <p class="runtil">It closes when 2028 starts.</p>
+</section>
+
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -657,4 +674,13 @@ recapWindow().then(w => {
 function closeRecap(){ $("#recap").hidden = true; $("#recapScrim").hidden = true; location.hash = "#tracklist"; }
 document.addEventListener("click", e => { if (e.target.closest("#recapX") || e.target.id === "recapScrim") closeRecap(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#recap").hidden) closeRecap(); });
+
+/* Holiday Shop 2027 pop-up: every visit from the Saturday before Christmas 2027 until midnight Eastern when 2028 starts */
+const HS27_OPENS = Date.parse("2027-12-18T00:00:00-05:00"), HS27_CLOSES = Date.parse("2028-01-01T00:00:00-05:00");
+const hs27On = () => Date.now() >= HS27_OPENS && Date.now() < HS27_CLOSES;
+function closeHs27(){ $("#hs27").hidden = true; $("#hs27Scrim").hidden = true; }
+if (hs27On() && $("#recap").hidden){ $("#hs27").hidden = false; $("#hs27Scrim").hidden = false; $("#hs27X").focus(); }
+document.addEventListener("click", e => { if (e.target.closest("#hs27X") || e.target.id === "hs27Scrim") closeHs27(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#hs27").hidden) closeHs27(); });
+setInterval(() => { if (!hs27On() && !$("#hs27").hidden) closeHs27(); }, 30000);
 </script>
